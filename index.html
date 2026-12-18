@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Ruang Ujian</title>
+<style>body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;font:16px/1.6 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#f6efe3;color:#5b3a1e;text-align:center;padding:24px;box-sizing:border-box}</style>
+</head>
+<body>
+<p id="pesan">Membuka Ruang Ujian…</p>
+<script>
+/* Halaman pembuka Ruang Ujian — CBT Ujian Susulan Ma'had Urwah Bin Zubair Maros.
+   Isi ujian dikirim oleh aplikasi ujian (Google Apps Script) yang membuka jendela ini.
+   Halaman ini hanya menerima isi dari alamat aplikasi tersebut. */
+(function () {
+  var ASAL = ['https://n-jner72ekg2wtynezrk4w6mkr7uqwwfpsro5bqby-0lu-script.googleusercontent.com'];
+  var selesai = false;
+  window.addEventListener('message', function (e) {
+    if (selesai || ASAL.indexOf(e.origin) < 0 || e.source !== window.opener) return;
+    var d = e.data;
+    if (!d || d.t !== 'cbt-html' || typeof d.html !== 'string' || d.html.indexOf('<!DOCTYPE html>') !== 0) return;
+    selesai = true;
+    try { e.source.postMessage({ t: 'cbt-ok' }, e.origin); } catch (x) {}
+    document.open(); document.write(d.html); document.close();
+  });
+  function minta() {
+    if (selesai) return;
+    try { if (window.opener) window.opener.postMessage({ t: 'cbt-siap' }, '*'); } catch (x) {}
+    setTimeout(minta, 400);
+  }
+  if (!window.opener) {
+    document.getElementById('pesan').textContent = 'Halaman ini hanya bisa dibuka dari aplikasi ujian. Buka link ujian Anda, lalu tekan tombol Mulai.';
+    return;
+  }
+  minta();
+  setTimeout(function () {
+    if (!selesai) document.getElementById('pesan').textContent = 'Ruang Ujian belum terbuka. Tutup jendela ini, kembali ke halaman ujian, lalu tekan Mulai lagi.';
+  }, 20000);
+})();
+</script>
+</body>
+</html>
